@@ -1,0 +1,44 @@
+# NodeWarden → Cloudflare Worker 自动部署
+# 触发：main 分支 push（CI 门禁必须先通过）+ 手动 dispatch
+# 前置条件：仓库 Actions Secrets 需配置 CLOUDFLARE_API_TOKEN
+#   权限：Account:Read + Workers Scripts:Edit（Account ID 58fd6c30cdd5201eedfa3ca6d3196e19）
+name: Deploy Worker
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy to Cloudflare
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install & run CI gate (same checks as CI)
+        run: bash scripts/ci-gate.sh
+
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 58fd6c30cdd5201eedfa3ca6d3196e19
+          command: deploy --config wrangler.toml
