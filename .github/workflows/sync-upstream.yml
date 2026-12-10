@@ -231,7 +231,8 @@ jobs:
           MODE: ${{ steps.token.outputs.mode }}
         run: |
           BRANCH="${{ steps.check.outputs.branch }}"
-          existing=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          # gh pr list uses GraphQL and is rejected here; query the REST endpoint.
+          existing=$(gh api -X GET search/issues -f q="repo:EndDream/nodewarden is:pr is:open head:$BRANCH" --jq '.items[0].number // empty')
           if [ -n "$existing" ]; then
             echo "PR #$existing 已存在，本次只更新了分支内容。"
             exit 0
