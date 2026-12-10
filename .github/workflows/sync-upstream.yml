@@ -257,6 +257,13 @@ jobs:
             fi
             echo "- 冲突由人工解决，不做自动取舍"
           } > /tmp/pr-body.md
-          gh pr create --base main --head "$BRANCH" \
-            --title "chore(sync): 上游更新 $(date -u +%F)" \
-            --body-file /tmp/pr-body.md
+          # PR creation via the GraphQL mutation is rejected in this repo
+          # (Resource not accessible by integration/token). Use the REST endpoint
+          # instead; POST /repos/{owner}/{repo}/pulls was verified working here.
+          TITLE="chore(sync): upstream update $(date -u +%F)"
+          BODY=$(cat /tmp/pr-body.md)
+          gh api -X POST repos/EndDream/nodewarden/pulls \
+            -f base=main -f head="$BRANCH" \
+            -f title="$TITLE" -f body="$BODY" \
+            --jq '.html_url'
+
