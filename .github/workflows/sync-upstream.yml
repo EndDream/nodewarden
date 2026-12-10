@@ -122,7 +122,7 @@ jobs:
       - name: Report merge conflict
         if: steps.merge.outputs.conflict == 'true'
         env:
-          GH_TOKEN: ${{ secrets.SYNC_PAT || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           {
             echo "自动同步在合并 \`upstream/main\` 时发生冲突（$(date -u +%F)），已中止，**未推送任何分支**。"
@@ -222,7 +222,7 @@ jobs:
       - name: Open pull request
         if: steps.merge.outputs.conflict == 'false' && steps.diff.outputs.empty != 'true'
         env:
-          GH_TOKEN: ${{ secrets.SYNC_PAT || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MODE: ${{ steps.token.outputs.mode }}
         run: |
           BRANCH="${{ steps.check.outputs.branch }}"
